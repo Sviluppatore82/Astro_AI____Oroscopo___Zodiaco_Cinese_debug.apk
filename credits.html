@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Credits</title>
+<style>body{background:#121212;color:#e0e0e0;font-family:'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;padding:20px;box-sizing:border-box;text-align:center}
+h1{font-size:26px;margin-bottom:15px;color:#fff;font-weight:600}p{font-size:16px;margin-bottom:30px;line-height:1.6;color:#b0b0b0;max-width:600px}
+.btn{background:#2980b9;color:#fff;border:none;padding:14px 30px;font-size:16px;border-radius:8px;cursor:pointer;margin:10px;text-decoration:none;display:inline-block;width:80%;max-width:300px;box-shadow:0 4px 6px rgba(0,0,0,.3);transition:background .3s,transform .1s;font-weight:500}.btn:active{transform:scale(.98)}.kofi{background:#FF5E5B}.exit{background:#c0392b}
+</style><script>
+async function openKofi(){if(window.Capacitor?.Plugins?.Browser)await Capacitor.Plugins.Browser.open({url:'https://ko-fi.com/perfectproget'});else window.open('https://ko-fi.com/perfectproget','_system')}
+async function doExit(){if(window.Capacitor?.Plugins?.App)await Capacitor.Plugins.App.exitApp()}
+function goBackApp(){location.href='index.html'}
+</script></head><body>
+<h1>Grazie!</h1><p>App developed by PerfectProget</p>
+<button onclick="openKofi()" class="btn kofi">☕ Supporta su Ko-fi</button>
+<button onclick="goBackApp()" class="btn">TORNA ALL'APP</button>
+<button onclick="doExit()" class="btn exit">ESCI</button>
+</body></html>

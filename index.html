@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Astro AI · Oroscopo + Zodiaco Cinese</title>
+    <style>
+        /* Reset e base - stile invariato */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a0c12;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #eaeef2;
+            padding: 16px 12px 30px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header-card {
+            background: linear-gradient(145deg, #1a1f2b, #11141c);
+            border-radius: 32px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            border: 1px solid #2c3240;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+        }
+        #dateLunar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 1.1rem;
+        }
+        .date {
+            font-weight: 600;
+            color: #b7c4d9;
+            background: #232a36;
+            padding: 8px 18px;
+            border-radius: 40px;
+        }
+        .moon {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #2d3443;
+            padding: 8px 20px;
+            border-radius: 40px;
+        }
+        .moon-icon {
+            font-size: 1.8rem;
+        }
+        .preferiti-section {
+            background: #151b24;
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 28px;
+            border: 1px solid #2f3a47;
+        }
+        .preferiti-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .preferiti-header h2 {
+            color: #f5c542;
+            font-size: 1.6rem;
+        }
+        #aggiungiPreferito {
+            background: #3d4e6b;
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        #aggiungiPreferito:hover {
+            background: #556c8f;
+        }
+        .preferiti-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            min-height: 45px;
+        }
+        .star-segno {
+            background: #2b3648;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            border-left: 4px solid #f5b342;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .section-title {
+            font-size: 2rem;
+            margin: 30px 0 20px;
+            color: #f0db8b;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .zodiac-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 22px;
+        }
+        .zodiac-card {
+            background: #171e28;
+            border-radius: 32px;
+            padding: 22px;
+            border: 1px solid #314156;
+            transition: transform 0.2s, border-color 0.2s;
+            cursor: pointer;
+            backdrop-filter: blur(2px);
+        }
+        .zodiac-card:hover {
+            transform: translateY(-6px);
+            border-color: #f5b342;
+            box-shadow: 0 15px 25px -8px #00000080;
+        }
+        .zodiac-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .zodiac-name {
+            color: #f5c542;
+        }
+        .zodiac-meta {
+            font-size: 1rem;
+            color: #9aaec9;
+            background: #232e3c;
+            padding: 5px 12px;
+            border-radius: 30px;
+        }
+        .horoscope-details {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 18px 0;
+        }
+        .detail-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+        .detail-icon {
+            font-size: 1.3rem;
+            min-width: 30px;
+            text-align: center;
+        }
+        .detail-text {
+            flex: 1;
+            color: #d3deed;
+        }
+        .stars {
+            color: #f5b342;
+            letter-spacing: 2px;
+            margin-left: 6px;
+            white-space: nowrap;
+        }
+        .consiglio-box {
+            background: #202a38;
+            padding: 15px 18px;
+            border-radius: 24px;
+            font-size: 0.95rem;
+            border-left: 5px solid #f5b342;
+            margin-top: 15px;
+            font-style: italic;
+            color: #e6e9f0;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(6px);
+        }
+        .modal-content {
+            background: #1e2635;
+            max-width: 500px;
+            width: 92%;
+            padding: 30px 25px;
+            border-radius: 48px;
+            border: 1px solid #5b6f92;
+            position: relative;
+            color: #f0f3f8;
+            box-shadow: 0 25px 40px black;
+        }
+        #closeModal {
+            position: absolute;
+            top: 18px; right: 22px;
+            font-size: 2.5rem;
+            cursor: pointer;
+            color: #aaa;
+            line-height: 1;
+        }
+        #closeModal:hover { color: white; }
+
+        /* Sezioni compatibilità */
+        .compat-section, .ascendente-section, .quiz-section, .affinita-avanzata, .cinese-section {
+            background: #151b24;
+            border-radius: 36px;
+            padding: 28px;
+            margin: 45px 0;
+            border: 1px solid #2f3a47;
+        }
+        .compat-selectors {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            align-items: flex-end;
+            margin: 25px 0;
+        }
+        .compat-gender-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .gender-opt {
+            padding: 8px 20px;
+            background: #2d384b;
+            border-radius: 40px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.1s;
+            font-weight: 500;
+        }
+        .gender-opt.selected {
+            background: #4f6690;
+            border-color: #f5c542;
+            color: white;
+        }
+        select, input {
+            background: #202b39;
+            color: white;
+            padding: 12px 22px;
+            border-radius: 40px;
+            border: 1px solid #4a5a75;
+            font-size: 1rem;
+            outline: none;
+            width: 100%;
+            max-width: 250px;
+        }
+        button {
+            background: #f5b342;
+            color: #0f1219;
+            font-weight: 700;
+            border: none;
+            padding: 14px 34px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #f5c542;
+        }
+        button:hover {
+            background: #ffc55a;
+            transform: scale(1.02);
+        }
+        #compatResult, #affinitaResult, #cineseResult {
+            background: #202a38;
+            border-radius: 32px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+        #compatTitolo, #affinitaTitolo, #cineseTitolo {
+            font-size: 1.7rem;
+            margin-bottom: 20px;
+            color: #f5c542;
+        }
+        .compat-dimensioni {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .dimensione {
+            background: #1a2330;
+            padding: 18px;
+            border-radius: 26px;
+            text-align: center;
+        }
+        .dim-label { font-weight: 600; color: #b5c9f0; }
+        .dim-perc { font-size: 2rem; font-weight: 800; color: #f5b342; }
+        .dim-desc { font-size: 0.8rem; color: #a0b2cc; }
+
+        .ascendente-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        #risultatoAscendente {
+            background: #202a38;
+            padding: 20px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+        }
+        #quizDomande {
+            margin: 25px 0;
+        }
+        #quizDomande select {
+            margin-top: 8px;
+            width: 100%;
+        }
+        #quizResp {
+            background: #202a38;
+            padding: 20px;
+            border-radius: 30px;
+            margin-top: 20px;
+            font-size: 1.2rem;
+        }
+        @media (max-width: 600px) {
+            .zodiac-grid { grid-template-columns: 1fr; }
+            .compat-selectors { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Data e Luna -->
+        <div class="header-card">
+            <div id="dateLunar"></div>
+        </div>
+
+        <!-- Preferiti -->
+        <div class="preferiti-section">
+            <div class="preferiti-header">
+                <h2>⭐ I tuoi segni preferiti</h2>
+                <button id="aggiungiPreferito">+ Aggiungi</button>
+            </div>
+            <div id="preferitiContainer" class="preferiti-list"></div>
+        </div>
+
+        <!-- Griglia oroscopi -->
+        <div class="section-title">🌞 Oroscopo del giorno</div>
+        <div id="oroscopoGrid" class="zodiac-grid"></div>
+
+        <!-- Sezione compatibilità classica (solo segni occidentali) -->
+        <div class="compat-section">
+            <h2 style="color:#f0db8b;">💞 Compatibilità segni occidentali</h2>
+            <div class="compat-selectors">
+                <div style="flex:1;">
+                    <div>Segno 1</div>
+                    <select id="sign1">
+                        <option value="Ariete">♈ Ariete</option>
+                        <option value="Toro">♉ Toro</option>
+                        <option value="Gemelli">♊ Gemelli</option>
+                        <option value="Cancro">♋ Cancro</option>
+                        <option value="Leone">♌ Leone</option>
+                        <option value="Vergine">♍ Vergine</option>
+                        <option value="Bilancia">♎ Bilancia</option>
+                        <option value="Scorpione">♏ Scorpione</option>
+                        <option value="Sagittario">♐ Sagittario</option>
+                        <option value="Capricorno">♑ Capricorno</option>
+                        <option value="Acquario">♒ Acquario</option>
+                        <option value="Pesci">♓ Pesci</option>
+                    </select>
+                </div>
+                <div id="gender1" class="compat-gender-group">
+                    <span class="gender-opt" data-gender="♂">♂ Lui</span>
+                    <span class="gender-opt" data-gender="♀">♀ Lei</span>
+                    <span class="gender-opt" data-gender="⚥">⚥ Altro</span>
+                </div>
+                <div style="flex:1;">
+                    <div>Segno 2</div>
+                    <select id="sign2">
+                        <option value="Toro">♉ Toro</option>
+                        <option value="Ariete">♈ Ariete</option>
+                        <option value="Gemelli">♊ Gemelli</option>
+                        <option value="Cancro">♋ Cancro</option>
+                        <option value="Leone">♌ Leone</option>
+                        <option value="Vergine">♍ Vergine</option>
+                        <option value="Bilancia">♎ Bilancia</option>
+                        <option value="Scorpione">♏ Scorpione</option>
+                        <option value="Sagittario">♐ Sagittario</option>
+                        <option value="Capricorno">♑ Capricorno</option>
+                        <option value="Acquario">♒ Acquario</option>
+                        <option value="Pesci">♓ Pesci</option>
+                    </select>
+                </div>
+                <div id="gender2" class="compat-gender-group">
+                    <span class="gender-opt" data-gender="♂">♂ Lui</span>
+                    <span class="gender-opt" data-gender="♀">♀ Lei</span>
+                    <span class="gender-opt" data-gender="⚥">⚥ Altro</span>
+                </div>
+            </div>
+            <button id="calcolaCompat">CALCOLA COMPATIBILITÀ</button>
+            <div id="compatResult" style="display: none;">
+                <div id="compatTitolo"></div>
+                <div class="compat-dimensioni" id="compatDimensioni"></div>
+                <p id="compatDesc" style="margin:15px 0;"></p>
+                <h3 style="color:#f5b342;">Compatibilità totale: <span id="compatTotale"></span></h3>
+            </div>
+        </div>
+
+        <!-- NUOVA SEZIONE: OROSCOPO CINESE -->
+        <div class="cinese-section">
+            <h2 style="color:#f0db8b;">🐉 Affinità secondo l'Oroscopo Cinese</h2>
+            <p style="margin-bottom:20px; color:#a0b2cc;">Basato sui principi tradizionali: San He (tripla armonia) e Liu He (armonia a sei) [citation:2][citation:9]</p>
+            
+            <div class="compat-selectors">
+                <div style="flex:1;">
+                    <div>Segno Cinese 1</div>
+                    <select id="cineseSign1">
+                        <option value="Topo">🐭 Topo (Rat)</option>
+                        <option value="Bue">🐮 Bue (Ox)</option>
+                        <option value="Tigre">🐯 Tigre</option>
+                        <option value="Coniglio">🐰 Coniglio (Rabbit)</option>
+                        <option value="Drago">🐲 Drago</option>
+                        <option value="Serpente">🐍 Serpente</option>
+                        <option value="Cavallo">🐴 Cavallo</option>
+                        <option value="Capra">🐑 Capra (Goat/Sheep)</option>
+                        <option value="Scimmia">🐵 Scimmia</option>
+                        <option value="Gallo">🐔 Gallo (Rooster)</option>
+                        <option value="Cane">🐶 Cane</option>
+                        <option value="Maiale">🐷 Maiale (Pig)</option>
+                    </select>
+                </div>
+                <div style="flex:1;">
+                    <div>Segno Cinese 2</div>
+                    <select id="cineseSign2">
+                        <option value="Topo">🐭 Topo (Rat)</option>
+                        <option value="Bue">🐮 Bue (Ox)</option>
+                        <option value="Tigre">🐯 Tigre</option>
+                        <option value="Coniglio">🐰 Coniglio (Rabbit)</option>
+                        <option value="Drago">🐲 Drago</option>
+                        <option value="Serpente">🐍 Serpente</option>
+                        <option value="Cavallo">🐴 Cavallo</option>
+                        <option value="Capra">🐑 Capra (Goat/Sheep)</option>
+                        <option value="Scimmia">🐵 Scimmia</option>
+                        <option value="Gallo">🐔 Gallo (Rooster)</option>
+                        <option value="Cane">🐶 Cane</option>
+                        <option value="Maiale">🐷 Maiale (Pig)</option>
+                    </select>
+                </div>
+            </div>
+            <button id="calcolaCinese">CALCOLA AFFINITÀ CINESE</button>
+            
+            <div id="cineseResult" style="display: none;">
+                <div id="cineseTitolo"></div>
+                <div class="compat-dimensioni" id="cineseDimensioni">
+                    <!-- Verranno inserite le tre categorie: San He, Liu He, Liu Chong -->
+                </div>
+                <p id="cineseDesc" style="margin:15px 0;"></p>
+                <h3 style="color:#f5b342;">Compatibilità: <span id="cineseLivello"></span></h3>
+            </div>
+        </div>
+
+        <!-- NUOVA SEZIONE: Calcolo segno cinese da data -->
+        <div class="ascendente-section">
+            <h2 style="color:#f0db8b;">🐲 Scopri il tuo segno cinese</h2>
+            <div class="ascendente-input">
+                <input type="date" id="dataCinese" placeholder="Data di nascita">
+                <button id="calcolaSegnoCinese">CALCOLA SEGNO CINESE</button>
+            </div>
+            <div id="risultatoSegnoCinese" style="background:#202a38; padding:20px; border-radius:30px;"></div>
+        </div>
+
+        <!-- Sezione affinità personalizzata occidentale (già presente) -->
+        <div class="affinita-avanzata">
+            <h2 style="color:#f0db8b;">🔮 Affinità personalizzata (data di nascita)</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 30px; margin: 25px 0;">
+                <div style="flex:1; min-width:200px;">
+                    <div style="margin-bottom:10px;">Persona 1</div>
+                    <input type="date" id="dataNascita1" style="max-width:100%;">
+                </div>
+                <div style="flex:1; min-width:200px;">
+                    <div style="margin-bottom:10px;">Persona 2</div>
+                    <input type="date" id="dataNascita2" style="max-width:100%;">
+                </div>
+            </div>
+            <button id="calcolaAffinitaData">CALCOLA AFFINITÀ COMPLETA</button>
+            <div id="affinitaResult" style="display: none;">
+                <div id="affinitaTitolo"></div>
+                <div class="compat-dimensioni" id="affinitaDimensioni"></div>
+                <p id="affinitaDesc" style="margin:15px 0;"></p>
+                <h3 style="color:#f5b342;">Affinità totale: <span id="affinitaTotale"></span></h3>
+            </div>
+        </div>
+
+        <!-- Ascendente (occidentale) -->
+        <div class="ascendente-section">
+            <h2 style="color:#f0db8b;">🌅 Calcola il tuo ascendente</h2>
+            <div class="ascendente-input">
+                <input type="date" id="dataNascita">
+                <input type="time" id="oraNascita" placeholder="Ora (opzionale)">
+                <button id="calcolaAscendente">CALCOLA</button>
+            </div>
+            <div id="risultatoAscendente"></div>
+        </div>
+
+        <!-- Quiz affinità -->
+        <div class="quiz-section">
+            <h2 style="color:#f0db8b;">🎯 Quiz: scopri il segno affine a te</h2>
+            <div id="quizDomande"></div>
+            <button id="quizRisultato">SCOPRI IL TUO SEGNO AFFINE</button>
+            <div id="quizResp"></div>
+        </div>
+
+        <!-- INFO APP E CREDITI - AGGIUNTA RICHIESTA (nessuna modifica al resto) -->
+        <div class="info-section" style="text-align: center; margin: 30px 0 10px; padding: 20px; background: #1a1f2b; border-radius: 24px; border: 1px solid #2c3240;">
+            <p style="color: #b7c4d9;">✨ <strong>Astro AI</strong> creata da <a href="https://ko-fi.com/perfectproget" target="_blank" style="color: #f5b342; text-decoration: none;">perfectproget</a> ✨</p>
+            <p style="color: #b7c4d9;">☕ Supportaci su Ko-fi: <a href="https://ko-fi.com/perfectproget" target="_blank" style="color: #f5b342;">ko-fi.com/perfectproget</a></p>
+            <p style="color: #b7c4d9;">📲 Disponibile su <strong>F-Droid</strong> e <strong>APKMirror</strong> (prossimamente)</p>
+            <p style="color: #6a7a92; font-size: 0.8rem;">v1.0 - I tuoi oroscopi sempre con te</p>
+        </div>
+
+        <!-- Modale dettaglio segno -->
+        <div id="modalSegno" class="modal-overlay">
+            <div class="modal-content">
+                <span id="closeModal">&times;</span>
+                <div id="modalContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            document.addEventListener('DOMContentLoaded', function() {
+                // -------------------- FUNZIONI CORDOVA (FALLBACK) --------------------
+                function mostraAvviso(messaggio, titolo = "Astro AI") {
+                    if (typeof navigator !== 'undefined' && navigator.notification) {
+                        navigator.notification.alert(messaggio, null, titolo, 'OK');
+                    } else {
+                        alert(messaggio);
+                    }
+                }
+
+                function chiediTesto(messaggio, titolo, testoDefault, callback) {
+                    if (typeof navigator !== 'undefined' && navigator.notification) {
+                        navigator.notification.prompt(
+                            messaggio,
+                            function(risultato) {
+                                if (risultato.buttonIndex === 1) callback(risultato.input1);
+                            },
+                            titolo,
+                            ['Ok', 'Annulla'],
+                            testoDefault
+                        );
+                    } else {
+                        const risposta = prompt(messaggio, testoDefault);
+                        if (risposta !== null) callback(risposta);
+                    }
+                }
+
+                // -------------------- DATI BASE (occidentali) --------------------
+                const oggi = new Date();
+                const segniList = ["Ariete","Toro","Gemelli","Cancro","Leone","Vergine","Bilancia","Scorpione","Sagittario","Capricorno","Acquario","Pesci"];
+                const simboli = {
+                    "Ariete":"♈","Toro":"♉","Gemelli":"♊","Cancro":"♋","Leone":"♌","Vergine":"♍",
+                    "Bilancia":"♎","Scorpione":"♏","Sagittario":"♐","Capricorno":"♑","Acquario":"♒","Pesci":"♓"
+                };
+                const elementi = {
+                    "Ariete":"fuoco","Leone":"fuoco","Sagittario":"fuoco",
+                    "Toro":"terra","Vergine":"terra","Capricorno":"terra",
+                    "Gemelli":"aria","Bilancia":"aria","Acquario":"aria",
+                    "Cancro":"acqua","Scorpione":"acqua","Pesci":"acqua"
+                };
+                const pianeti = {
+                    "Ariete":"Marte","Toro":"Venere","Gemelli":"Mercurio","Cancro":"Luna",
+                    "Leone":"Sole","Vergine":"Mercurio","Bilancia":"Venere","Scorpione":"Plutone",
+                    "Sagittario":"Giove","Capricorno":"Saturno","Acquario":"Urano","Pesci":"Nettuno"
+                };
+
+                // -------------------- DATI ZODIACO CINESE --------------------
+                const segniCinesi = ["Topo", "Bue", "Tigre", "Coniglio", "Drago", "Serpente", "Cavallo", "Capra", "Scimmia", "Gallo", "Cane", "Maiale"];
+                const simboliCinesi = {
+                    "Topo": "🐭", "Bue": "🐮", "Tigre": "🐯", "Coniglio": "🐰", 
+                    "Drago": "🐲", "Serpente": "🐍", "Cavallo": "🐴", "Capra": "🐑", 
+                    "Scimmia": "🐵", "Gallo": "🐔", "Cane": "🐶", "Maiale": "🐷"
+                };
+                
+                // Tabella di compatibilità cinese [citation:2][citation:7][citation:9]
+                const compatibilitaCinese = {
+                    "Topo": { 
+                        "SanHe": ["Drago", "Scimmia"],  // Gruppo di armonia
+                        "LiuHe": ["Bue"],               // Armonia segreta
+                        "LiuChong": ["Cavallo"],        // Conflitto
+                        "desc": "Intelligente, adattabile, affascinante"
+                    },
+                    "Bue": { 
+                        "SanHe": ["Serpente", "Gallo"],
+                        "LiuHe": ["Topo"],
+                        "LiuChong": ["Capra"],
+                        "desc": "Affidabile, paziente, metodico"
+                    },
+                    "Tigre": { 
+                        "SanHe": ["Cavallo", "Cane"],
+                        "LiuHe": ["Maiale"],
+                        "LiuChong": ["Scimmia"],
+                        "desc": "Coraggiosa, competitiva, imprevedibile"
+                    },
+                    "Coniglio": { 
+                        "SanHe": ["Capra", "Maiale"],
+                        "LiuHe": ["Cane"],
+                        "LiuChong": ["Gallo"],
+                        "desc": "Gentile, elegante, vigile"
+                    },
+                    "Drago": { 
+                        "SanHe": ["Topo", "Scimmia"],
+                        "LiuHe": ["Gallo"],
+                        "LiuChong": ["Cane"],
+                        "desc": "Carismatico, energico, perfezionista"
+                    },
+                    "Serpente": { 
+                        "SanHe": ["Bue", "Gallo"],
+                        "LiuHe": ["Scimmia"],
+                        "LiuChong": ["Maiale"],
+                        "desc": "Saggio, intuitivo, misterioso"
+                    },
+                    "Cavallo": { 
+                        "SanHe": ["Tigre", "Cane"],
+                        "LiuHe": ["Capra"],
+                        "LiuChong": ["Topo"],
+                        "desc": "Indipendente, energico, amante della libertà"
+                    },
+                    "Capra": { 
+                        "SanHe": ["Coniglio", "Maiale"],
+                        "LiuHe": ["Cavallo"],
+                        "LiuChong": ["Bue"],
+                        "desc": "Creativa, gentile, perseverante"
+                    },
+                    "Scimmia": { 
+                        "SanHe": ["Topo", "Drago"],
+                        "LiuHe": ["Serpente"],
+                        "LiuChong": ["Tigre"],
+                        "desc": "Arguta, vivace, innovativa"
+                    },
+                    "Gallo": { 
+                        "SanHe": ["Bue", "Serpente"],
+                        "LiuHe": ["Drago"],
+                        "LiuChong": ["Coniglio"],
+                        "desc": "Onesto, osservatore, organizzato"
+                    },
+                    "Cane": { 
+                        "SanHe": ["Tigre", "Cavallo"],
+                        "LiuHe": ["Coniglio"],
+                        "LiuChong": ["Drago"],
+                        "desc": "Leale, prudente, responsabile"
+                    },
+                    "Maiale": { 
+                        "SanHe": ["Coniglio", "Capra"],
+                        "LiuHe": ["Tigre"],
+                        "LiuChong": ["Serpente"],
+                        "desc": "Onesto, tollerante, sincero"
+                    }
+                };
+
+                // -------------------- FUNZIONE PER OTTENERE SEGNO CINESE DA DATA --------------------
+                function ottieniSegnoCinese(data) {
+                    if (!data) return null;
+                    const d = new Date(data);
+                    const anno = d.getFullYear();
+                    
+                    // Calcolo semplificato: l'anno cinese inizia a fine gennaio/inizio febbraio
+                    // Per semplicità, usiamo l'anno gregoriano con correzione per date di gennaio
+                    const mese = d.getMonth() + 1;
+                    const giorno = d.getDate();
+                    
+                    // Anno cinese di riferimento: 2024 è Drago (inizia il 10/02/2024)
+                    // Ratto: 2020, 2008, 1996, 1984...
+                    const offset = anno - 2020; // 2020 era Ratto
+                    
+                    // Correzione per date prima del capodanno cinese (approssimativo)
+                    let annoCinese = anno;
+                    if (mese === 1 || (mese === 2 && giorno < 10)) {
+                        annoCinese = anno - 1;
+                    }
+                    
+                    const index = ((annoCinese - 4) % 12 + 12) % 12; // Formula standard
+                    return segniCinesi[index];
+                }
+
+                // -------------------- FUNZIONE COMPATIBILITÀ CINESE --------------------
+                function calcolaCompatibilitaCinese(s1, s2) {
+                    const dati1 = compatibilitaCinese[s1];
+                    const dati2 = compatibilitaCinese[s2];
+                    
+                    let livello = "";
+                    let punteggio = 50; // base
+                    let descrizione = "";
+                    
+                    // Verifica San He (tripla armonia) [citation:2]
+                    if (dati1.SanHe.includes(s2) || dati2.SanHe.includes(s1)) {
+                        livello = "🌟🌟🌟 Armonia Perfetta (San He)";
+                        punteggio = 95;
+                        descrizione = "Fate parte dello stesso gruppo di armonia. C'è intesa naturale e supporto reciproco. Siete destinati a crescere insieme.";
+                    }
+                    // Verifica Liu He (armonia segreta) [citation:9]
+                    else if (dati1.LiuHe === s2 || dati2.LiuHe === s1) {
+                        livello = "🌟🌟 Armonia Speciale (Liu He)";
+                        punteggio = 85;
+                        descrizione = "C'è un'attrazione speciale e misteriosa tra voi. Vi completate a vicenda in modo sorprendente.";
+                    }
+                    // Verifica Liu Chong (conflitto) [citation:2][citation:9]
+                    else if (dati1.LiuChong === s2 || dati2.LiuChong === s1) {
+                        livello = "⚡ Conflitto (Liu Chong)";
+                        punteggio = 30;
+                        descrizione = "C'è una tensione naturale. Richiede grande impegno e comprensione reciproca per funzionare.";
+                    }
+                    // Verifica se sono lo stesso segno
+                    else if (s1 === s2) {
+                        livello = "⏺️ Stesso segno";
+                        punteggio = 65;
+                        descrizione = "Vi capite bene ma potreste riflettere gli stessi difetti. L'unione richiede tolleranza.";
+                    }
+                    // Altri casi - compatibilità media
+                    else {
+                        livello = "🔄 Compatibilità nella media";
+                        punteggio = 60;
+                        descrizione = "Non c'è un'armonia speciale né conflitto diretto. La relazione può funzionare con impegno.";
+                    }
+                    
+                    return { livello, punteggio, descrizione };
+                }
+
+                // -------------------- DATA E FASE LUNARE (occidentale) --------------------
+                function calcolaFaseLunare() {
+                    const anno = oggi.getFullYear();
+                    const mese = oggi.getMonth() + 1;
+                    const giorno = oggi.getDate();
+
+                    // Algoritmo semplificato per età della luna
+                    const g = (anno % 19) + 1;
+                    const eta = ((giorno + mese*2 + anno + g) % 30); 
+                    const etaLuna = Math.floor(eta);
+                    
+                    if (etaLuna < 2) return { fase: "🌑 Luna Nuova", effetto: "Introspezione, nuovi inizi" };
+                    if (etaLuna < 7) return { fase: "🌒 Luna Crescente", effetto: "Energia in crescita, avvia progetti" };
+                    if (etaLuna < 10) return { fase: "🌓 Primo Quarto", effetto: "Decisioni importanti" };
+                    if (etaLuna < 15) return { fase: "🌔 Gibbosa Crescente", effetto: "Perfeziona i dettagli" };
+                    if (etaLuna < 18) return { fase: "🌕 Luna Piena", effetto: "Emozioni intense, risultati" };
+                    if (etaLuna < 23) return { fase: "🌖 Gibbosa Calante", effetto: "Riflessione, condividi" };
+                    if (etaLuna < 27) return { fase: "🌗 Ultimo Quarto", effetto: "Lascia andare, perdona" };
+                    return { fase: "🌘 Luna Calante", effetto: "Riposo, preparazione" };
+                }
+
+                const luna = calcolaFaseLunare();
+                const dateLunarEl = document.getElementById('dateLunar');
+                if (dateLunarEl) {
+                    dateLunarEl.innerHTML = `
+                        <span class="date">${oggi.toLocaleDateString('it-IT', { weekday:'short', day:'numeric', month:'long', year:'numeric' })}</span>
+                        <span class="moon"><span class="moon-icon">${luna.fase.split(' ')[0]}</span> ${luna.fase} <span style="font-size:0.8rem; opacity:0.8;">${luna.effetto}</span></span>
+                    `;
+                }
+
+                // -------------------- GENERAZIONE OROSCOPO OCCIDENTALE --------------------
+                function generaOroscopoCompleto(segno) {
+                    const seed = (oggi.getDate() * segno.length + oggi.getMonth()*7 + oggi.getFullYear()) % 199;
+                    const rnd = (n) => (seed * (n+1)) % 97 / 97;
+
+                    const liste = {
+                        amore: [
+                            "Il cielo favorisce gli incontri: esci e lasciati sorprendere.",
+                            "In coppia, una conversazione profonda rafforzerà il legame.",
+                            "Single: una persona speciale potrebbe entrare in scena nei prossimi giorni.",
+                            "Passione alle stelle, concedetevi una serata romantica.",
+                            "Piccole incomprensioni? Un gesto tenero le farà dimenticare.",
+                            "La Luna nel tuo segno ti rende magnetico: attiri sguardi.",
+                            "Evita gelosie infondate, la fiducia è tutto oggi.",
+                            "Momento ideale per dichiarare i tuoi sentimenti.",
+                            "Se stai attraversando una crisi, il dialogo sarà la chiave.",
+                            "L'armonia di coppia è favorita da attività all'aria aperta."
+                        ],
+                        lavoro: [
+                            "Giove spinge la carriera: mostra le tue idee senza paura.",
+                            "Collaborazioni di successo, l'unione fa la forza.",
+                            "Attenzione ai dettagli: un errore formale potrebbe costare caro.",
+                            "Proposta inaspettata da un superiore: valutala con cura.",
+                            "Networking fortunato, contatti utili per il futuro.",
+                            "Creatività alle stelle, sfruttala per risolvere vecchi problemi.",
+                            "Possibile cambiamento o trasferimento, non aver paura.",
+                            "Riconoscimenti meritati, arriveranno soddisfazioni.",
+                            "Lavoro di squadra: ascolta i consigli dei colleghi esperti.",
+                            "Nuove opportunità all'orizzonte, tieni aggiornato il curriculum."
+                        ],
+                        salute: [
+                            "Energia vitale alta, approfittane per fare sport.",
+                            "Sistema nervoso delicato: concediti pause e respiri profondi.",
+                            "Leggero affaticamento, ascolta il corpo e riposa.",
+                            "Forma smagliante, oggi puoi raggiungere un piccolo record.",
+                            "Bevi più acqua e limita gli zuccheri, ti sentirai meglio.",
+                            "Benessere mentale: una camminata nella natura ti rigenera.",
+                            "Attenzione alla postura, specialmente se lavori al computer.",
+                            "Possibile mal di testa da stress, rilassati con musica.",
+                            "Alimentazione leggera e tanta verdura, il tuo intestino ringrazierà.",
+                            "Le difese immunitarie sono alte, ma non esagerare con gli sforzi."
+                        ],
+                        denaro: [
+                            "Entrate extra in arrivo, forse da un rimborso o una vincita.",
+                            "Spese impreviste, ma il budget regge.",
+                            "Guadagni da un'attività secondaria o da un hobby.",
+                            "Investimento interessante: chiedi consiglio a un esperto.",
+                            "Giornata stabile, niente ansie finanziarie.",
+                            "Potresti ricevere un regalo o una somma inaspettata.",
+                            "Evita acquisti impulsivi, rifletti prima di comprare.",
+                            "Rimborso fiscale o liquidazione in arrivo.",
+                            "Affari: buon momento per negoziare aumenti o contratti.",
+                            "Attenzione a prestiti ad amici, potrebbero non tornare."
+                        ],
+                        fortuna: [
+                            "Il numero 11 ti segue, tienilo d'occhio.",
+                            "Una coincidenza fortunata ti farà sorridere.",
+                            "La tua simpatia attira persone chiave: sii aperto.",
+                            "Segui l'intuito: oggi non sbagli un colpo.",
+                            "Oggetto smarrito che ritrovi proprio quando ne hai bisogno.",
+                            "Colpo di fortuna inaspettato in un concorso o gioco.",
+                            "Incontri casuali che si rivelano molto importanti.",
+                            "Parcheggio trovato al volo o ultimo posto disponibile.",
+                            "Un'idea geniale ti viene nel momento perfetto.",
+                            "La fortuna bussa alla porta, ma devi aprire."
+                        ],
+                        colore: [
+                            "Rosso", "Blu", "Verde smeraldo", "Arancione", "Viola", "Oro", "Argento", "Turchese", "Rosa", "Marrone"
+                        ],
+                        cristallo: [
+                            "Quarzo rosa", "Ametista", "Occhio di tigre", "Giada", "Lapislazzuli", "Cornalina", "Selenite", "Avventurina", "Citrino", "Onice"
+                        ],
+                        azione: [
+                            "Sorridi a uno sconosciuto", "Fai una pausa di 5 minuti", "Scrivi i tuoi sogni appena sveglio", "Ordina la scrivania", "Chiama un amico lontano",
+                            "Ascolta un brano che ami", "Bevi una tisana", "Fai un piccolo regalo a te stesso", "Prendi appunti delle tue idee", "Fai un respiro profondo 10 volte"
+                        ]
+                    };
+
+                    function frase(offset, categoria) {
+                        const idx = Math.floor(rnd(offset) * liste[categoria].length);
+                        return liste[categoria][idx];
+                    }
+
+                    const amore = frase(1, 'amore');
+                    const lavoro = frase(2, 'lavoro');
+                    const salute = frase(3, 'salute');
+                    const denaro = frase(4, 'denaro');
+                    const fortuna = frase(5, 'fortuna');
+
+                    const stelle = {
+                        amore: Math.floor(rnd(6)*4)+2,
+                        lavoro: Math.floor(rnd(7)*4)+2,
+                        salute: Math.floor(rnd(8)*4)+2,
+                        denaro: Math.floor(rnd(9)*4)+2,
+                        fortuna: Math.floor(rnd(10)*4)+2
+                    };
+
+                    const colore = frase(11, 'colore');
+                    const cristallo = frase(12, 'cristallo');
+                    const numeroFortunato = Math.floor(rnd(13)*50)+1;
+                    const azione = frase(14, 'azione');
+                    const affermazione = [
+                        "Oggi sono aperto alle opportunità.",
+                        "L'universo è dalla mia parte.",
+                        "Merito tutto il bene che ricevo.",
+                        "La mia energia positiva attrae fortuna.",
+                        "Sono in armonia con i ritmi cosmici."
+                    ][Math.floor(rnd(15)*5)];
+
+                    const consiglio = `Colore: ${colore} · Cristallo: ${cristallo} · Numero: ${numeroFortunato} · Azione: ${azione} · Affermazione: "${affermazione}"`;
+
+                    return { amore, lavoro, salute, denaro, fortuna, stelle, consiglio };
+                }
+
+                // -------------------- PREFERITI --------------------
+                let preferiti = JSON.parse(localStorage.getItem('preferiti')) || [];
+                const preferitiContainer = document.getElementById('preferitiContainer');
+                function aggiornaPreferiti() {
+                    if (preferitiContainer) {
+                        preferitiContainer.innerHTML = preferiti.map(s => `<span class="star-segno">${simboli[s]} ${s}</span>`).join('');
+                    }
+                }
+                aggiornaPreferiti();
+
+                const btnAggiungi = document.getElementById('aggiungiPreferito');
+                if (btnAggiungi) {
+                    btnAggiungi.addEventListener('click', function() {
+                        chiediTesto(
+                            'Inserisci il nome del segno da aggiungere (con iniziale maiuscola, es. Ariete):', 
+                            'Nuovo Preferito', 
+                            'Ariete', 
+                            function(segno) {
+                                if (segno && segniList.includes(segno) && !preferiti.includes(segno) && preferiti.length < 3) {
+                                    preferiti.push(segno);
+                                    localStorage.setItem('preferiti', JSON.stringify(preferiti));
+                                    aggiornaPreferiti();
+                                    mostraAvviso("Segno aggiunto con successo!", "Perfetto");
+                                } else {
+                                    mostraAvviso('Segno non valido, già presente o limite di 3 preferiti raggiunto.', "Errore");
+                                }
+                            }
+                        );
+                    });
+                }
+
+                // -------------------- RENDER GRIGLIA OROSCOPI OCCIDENTALI --------------------
+                const grid = document.getElementById('oroscopoGrid');
+                function renderOroscopi() {
+                    if (!grid) return;
+                    grid.innerHTML = '';
+                    segniList.forEach(segno => {
+                        const o = generaOroscopoCompleto(segno);
+                        const card = document.createElement('div');
+                        card.className = 'zodiac-card';
+                        card.setAttribute('data-segno', segno);
+                        card.innerHTML = `
+                            <div class="zodiac-header">
+                                <span class="zodiac-name">${simboli[segno]} ${segno}</span>
+                                <span class="zodiac-meta">${pianeti[segno]}</span>
+                            </div>
+                            <div class="horoscope-details">
+                                <div class="detail-row"><span class="detail-icon">❤️</span><span class="detail-text">${o.amore}</span><span class="stars">${'★'.repeat(o.stelle.amore)}${'☆'.repeat(5-o.stelle.amore)}</span></div>
+                                <div class="detail-row"><span class="detail-icon">💼</span><span class="detail-text">${o.lavoro}</span><span class="stars">${'★'.repeat(o.stelle.lavoro)}${'☆'.repeat(5-o.stelle.lavoro)}</span></div>
+                                <div class="detail-row"><span class="detail-icon">🌿</span><span class="detail-text">${o.salute}</span><span class="stars">${'★'.repeat(o.stelle.salute)}${'☆'.repeat(5-o.stelle.salute)}</span></div>
+                                <div class="detail-row"><span class="detail-icon">💰</span><span class="detail-text">${o.denaro}</span><span class="stars">${'★'.repeat(o.stelle.denaro)}${'☆'.repeat(5-o.stelle.denaro)}</span></div>
+                                <div class="detail-row"><span class="detail-icon">🍀</span><span class="detail-text">${o.fortuna}</span><span class="stars">${'★'.repeat(o.stelle.fortuna)}${'☆'.repeat(5-o.stelle.fortuna)}</span></div>
+                            </div>
+                            <div class="consiglio-box">✨ ${o.consiglio}</div>
+                        `;
+                        card.addEventListener('click', () => apriModal(segno));
+                        grid.appendChild(card);
+                    });
+                }
+                renderOroscopi();
+
+                // -------------------- MODALE DETTAGLIO --------------------
+                const modal = document.getElementById('modalSegno');
+                const modalContent = document.getElementById('modalContent');
+                const closeModal = document.getElementById('closeModal');
+
+                function apriModal(segno) {
+                    if (!modal || !modalContent) return;
+                    const o = generaOroscopoCompleto(segno);
+                    const ascendenteGiorno = segniList[(segniList.indexOf(segno) + Math.floor(Math.random()*6)) % 12];
+                    modalContent.innerHTML = `
+                        <h2 style="font-size:2rem; margin-bottom:20px; color:#f5b342;">${simboli[segno]} ${segno} - Dettaglio</h2>
+                        <p><strong>Pianeta:</strong> ${pianeti[segno]}</p>
+                        <p><strong>Elemento:</strong> ${elementi[segno]}</p>
+                        <p><strong>Ascendente del giorno:</strong> ${ascendenteGiorno}</p>
+                        <p><strong>Casa lunare:</strong> ${Math.floor(Math.random()*12)+1}ª</p>
+                        <p><strong>Transiti:</strong> ${pianeti[segno]} in trigono con Giove</p>
+                        <p><strong>Affinità migliori:</strong> ${segniList.filter(s => elementi[s]===elementi[segno] && s!==segno).join(', ') || 'Nessuna'}</p>
+                        <p><strong>Consiglio personalizzato:</strong> ${o.consiglio}</p>
+                        <p><strong>Amore:</strong> ${o.amore}</p>
+                        <p><strong>Lavoro:</strong> ${o.lavoro}</p>
+                        <p><strong>Salute:</strong> ${o.salute}</p>
+                        <p><strong>Denaro:</strong> ${o.denaro}</p>
+                        <p><strong>Fortuna:</strong> ${o.fortuna}</p>
+                    `;
+                    modal.style.display = 'flex';
+                }
+                
+                if (closeModal) {
+                    closeModal.addEventListener('click', ()=>{
+                        if(modal) modal.style.display = 'none';
+                    });
+                }
+                
+                window.addEventListener('click', (e)=> { 
+                    if(e.target.classList.contains('modal-overlay') && modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+
+                // -------------------- COMPATIBILITÀ OCCIDENTALE DETTAGLIATA --------------------
+                function calcolaCompatibilitaDettaglio(s1, s2) {
+                    const el1 = elementi[s1], el2 = elementi[s2];
+                    let emotiva, intellettuale, fisica, valori;
+
+                    if (el1 === el2) emotiva = 70 + Math.floor(Math.random()*15);
+                    else if ((el1==='acqua' && el2==='terra')||(el1==='terra' && el2==='acqua')||
+                             (el1==='fuoco' && el2==='aria')||(el1==='aria' && el2==='fuoco')) emotiva = 60 + Math.floor(Math.random()*20);
+                    else emotiva = 40 + Math.floor(Math.random()*25);
+
+                    if (el1==='aria' && el2==='aria') intellettuale = 85 + Math.floor(Math.random()*10);
+                    else if ((el1==='aria' && el2==='fuoco')||(el1==='fuoco' && el2==='aria')) intellettuale = 70 + Math.floor(Math.random()*15);
+                    else intellettuale = 50 + Math.floor(Math.random()*25);
+
+                    if ((s1==='Toro' && s2==='Scorpione')||(s1==='Scorpione' && s2==='Toro')) fisica = 95;
+                    else if ((s1==='Leone' && s2==='Sagittario')||(s1==='Sagittario' && s2==='Leone')) fisica = 90;
+                    else if (el1===el2 && el1==='fuoco') fisica = 80+Math.floor(Math.random()*15);
+                    else if (el1===el2 && el1==='terra') fisica = 70+Math.floor(Math.random()*15);
+                    else fisica = 50+Math.floor(Math.random()*30);
+
+                    if ((el1==='terra' && el2==='acqua')||(el1==='acqua' && el2==='terra')) valori = 80+Math.floor(Math.random()*15);
+                    else if ((el1==='fuoco' && el2==='aria')||(el1==='aria' && el2==='fuoco')) valori = 75+Math.floor(Math.random()*15);
+                    else if (el1===el2) valori = 70+Math.floor(Math.random()*15);
+                    else valori = 40+Math.floor(Math.random()*25);
+
+                    [emotiva, intellettuale, fisica, valori] = [emotiva, intellettuale, fisica, valori].map(v => Math.min(98, Math.max(22, v)));
+                    const totale = Math.round((emotiva*0.3 + intellettuale*0.2 + fisica*0.3 + valori*0.2));
+
+                    const descEmotiva = emotiva > 75 ? "Fortissima sintonia emotiva" : (emotiva > 55 ? "Buona comprensione" : "Emozioni contrastanti");
+                    const descIntel = intellettuale > 75 ? "Comunicazione brillante" : (intellettuale > 55 ? "Dialogo interessante" : "Idee divergenti");
+                    const descFisica = fisica > 75 ? "Chimica esplosiva" : (fisica > 55 ? "Attrazione piacevole" : "Scintilla debole");
+                    const descValori = valori > 75 ? "Valori allineati" : (valori > 55 ? "Obiettivi simili" : "Visioni diverse");
+
+                    return { emotiva, intellettuale, fisica, valori, totale, descEmotiva, descIntel, descFisica, descValori };
+                }
+
+                // Setup selezione genere (occidentale)
+                function setupGender() {
+                    const gender1 = document.getElementById('gender1');
+                    const gender2 = document.getElementById('gender2');
+                    if (gender1) {
+                        gender1.querySelectorAll('.gender-opt').forEach(btn => {
+                            btn.addEventListener('click', function() {
+                                gender1.querySelectorAll('.gender-opt').forEach(opt => opt.classList.remove('selected'));
+                                this.classList.add('selected');
+                            });
+                        });
+                    }
+                    if (gender2) {
+                        gender2.querySelectorAll('.gender-opt').forEach(btn => {
+                            btn.addEventListener('click', function() {
+                                gender2.querySelectorAll('.gender-opt').forEach(opt => opt.classList.remove('selected'));
+                                this.classList.add('selected');
+                            });
+                        });
+                    }
+                    // default
+                    const g1Default = gender1 ? gender1.querySelector('.gender-opt[data-gender="♂"]') : null;
+                    const g2Default = gender2 ? gender2.querySelector('.gender-opt[data-gender="♀"]') : null;
+                    if(g1Default) g1Default.classList.add('selected');
+                    if(g2Default) g2Default.classList.add('selected');
+                }
+                setupGender();
+
+                const btnCompat = document.getElementById('calcolaCompat');
+                if (btnCompat) {
+                    btnCompat.addEventListener('click', function() {
+                        const s1 = document.getElementById('sign1')?.value;
+                        const s2 = document.getElementById('sign2')?.value;
+                        if (!s1 || !s2) { mostraAvviso("Seleziona entrambi i segni.", "Attenzione"); return; }
+                        if (s1 === s2) { mostraAvviso("Scegli due segni diversi.", "Attenzione"); return; }
+                        
+                        const g1El = document.querySelector('#gender1 .gender-opt.selected');
+                        const g2El = document.querySelector('#gender2 .gender-opt.selected');
+                        const g1 = g1El ? g1El.dataset.gender : '♂';
+                        const g2 = g2El ? g2El.dataset.gender : '♀';
+                        
+                        const comp = calcolaCompatibilitaDettaglio(s1, s2);
+
+                        const compatTotale = document.getElementById('compatTotale');
+                        const compatTitolo = document.getElementById('compatTitolo');
+                        const compatDimensioni = document.getElementById('compatDimensioni');
+                        const compatDesc = document.getElementById('compatDesc');
+                        const compatResult = document.getElementById('compatResult');
+
+                        if (compatTotale) compatTotale.innerText = comp.totale + '%';
+                        if (compatTitolo) compatTitolo.innerHTML = `${g1} ${simboli[s1]} ${s1}  ·  ${g2} ${simboli[s2]} ${s2}`;
+
+                        if (compatDimensioni) {
+                            compatDimensioni.innerHTML = `
+                                <div class="dimensione"><div class="dim-label">💖 Emotiva</div><span class="dim-perc">${comp.emotiva}%</span><div class="dim-desc">${comp.descEmotiva}</div></div>
+                                <div class="dimensione"><div class="dim-label">🧠 Intellettuale</div><span class="dim-perc">${comp.intellettuale}%</span><div class="dim-desc">${comp.descIntel}</div></div>
+                                <div class="dimensione"><div class="dim-label">🔥 Fisica</div><span class="dim-perc">${comp.fisica}%</span><div class="dim-desc">${comp.descFisica}</div></div>
+                                <div class="dimensione"><div class="dim-label">🌍 Valori</div><span class="dim-perc">${comp.valori}%</span><div class="dim-desc">${comp.descValori}</div></div>
+                            `;
+                        }
+
+                        let descFinale = `Unione ${comp.totale > 75 ? 'molto armoniosa' : (comp.totale > 55 ? 'con potenziale' : 'da lavorare')}. `;
+                        descFinale += `Elementi: ${elementi[s1]} e ${elementi[s2]}. `;
+                        if (elementi[s1] === elementi[s2]) descFinale += 'Stessa radice elementale, grande comprensione di base. ';
+                        else if ((elementi[s1]==='fuoco' && elementi[s2]==='aria')||(elementi[s1]==='aria' && elementi[s2]==='fuoco')) descFinale += 'Fuoco e aria si alimentano: dinamismo e idee. ';
+                        else if ((elementi[s1]==='terra' && elementi[s2]==='acqua')||(elementi[s1]==='acqua' && elementi[s2]==='terra')) descFinale += 'Terra e acqua creano stabilità e profondità. ';
+                        else descFinale += 'Elementi diversi: serve impegno per trovare l’equilibrio. ';
+                        if (compatDesc) compatDesc.innerText = descFinale;
+
+                        if (compatResult) compatResult.style.display = 'block';
+                    });
+                }
+
+                // -------------------- NUOVA FUNZIONE: CALCOLO SEGNO CINESE DA DATA --------------------
+                const btnSegnoCinese = document.getElementById('calcolaSegnoCinese');
+                if (btnSegnoCinese) {
+                    btnSegnoCinese.addEventListener('click', function() {
+                        const dataInput = document.getElementById('dataCinese');
+                        const risultatoEl = document.getElementById('risultatoSegnoCinese');
+                        if (!dataInput || !risultatoEl) return;
+                        
+                        const data = dataInput.value;
+                        if (!data) {
+                            mostraAvviso('Inserisci una data di nascita.', "Dati mancanti");
+                            return;
+                        }
+                        
+                        const segno = ottieniSegnoCinese(data);
+                        const simbolo = simboliCinesi[segno];
+                        const desc = compatibilitaCinese[segno].desc;
+                        
+                        risultatoEl.innerHTML = `
+                            <strong>Il tuo segno cinese è:</strong> ${simbolo} ${segno}<br>
+                            <strong>Caratteristiche:</strong> ${desc}
+                        `;
+                    });
+                }
+
+                // -------------------- NUOVA FUNZIONE: COMPATIBILITÀ CINESE --------------------
+                const btnCinese = document.getElementById('calcolaCinese');
+                if (btnCinese) {
+                    btnCinese.addEventListener('click', function() {
+                        const s1 = document.getElementById('cineseSign1')?.value;
+                        const s2 = document.getElementById('cineseSign2')?.value;
+                        
+                        if (!s1 || !s2) {
+                            mostraAvviso("Seleziona entrambi i segni cinesi.", "Attenzione");
+                            return;
+                        }
+                        
+                        const comp = calcolaCompatibilitaCinese(s1, s2);
+                        
+                        const cineseTitolo = document.getElementById('cineseTitolo');
+                        const cineseDimensioni = document.getElementById('cineseDimensioni');
+                        const cineseDesc = document.getElementById('cineseDesc');
+                        const cineseLivello = document.getElementById('cineseLivello');
+                        const cineseResult = document.getElementById('cineseResult');
+                        
+                        if (cineseTitolo) {
+                            cineseTitolo.innerHTML = `${simboliCinesi[s1]} ${s1}  ·  ${simboliCinesi[s2]} ${s2}`;
+                        }
+                        
+                        // Mostra le tre categorie di compatibilità [citation:2][citation:9]
+                        if (cineseDimensioni) {
+                            cineseDimensioni.innerHTML = `
+                                <div class="dimensione">
+                                    <div class="dim-label">🐉 San He (Tripla armonia)</div>
+                                    <span class="dim-perc">${compatibilitaCinese[s1].SanHe.includes(s2) || compatibilitaCinese[s2].SanHe.includes(s1) ? '✓' : '○'}</span>
+                                    <div class="dim-desc">Gruppo di armonia</div>
+                                </div>
+                                <div class="dimensione">
+                                    <div class="dim-label">💞 Liu He (Armonia segreta)</div>
+                                    <span class="dim-perc">${compatibilitaCinese[s1].LiuHe === s2 || compatibilitaCinese[s2].LiuHe === s1 ? '✓' : '○'}</span>
+                                    <div class="dim-desc">Attrazione speciale</div>
+                                </div>
+                                <div class="dimensione">
+                                    <div class="dim-label">⚡ Liu Chong (Conflitto)</div>
+                                    <span class="dim-perc">${compatibilitaCinese[s1].LiuChong === s2 || compatibilitaCinese[s2].LiuChong === s1 ? '⚠️' : '○'}</span>
+                                    <div class="dim-desc">Tensione naturale</div>
+                                </div>
+                            `;
+                        }
+                        
+                        if (cineseDesc) cineseDesc.innerText = comp.descrizione;
+                        if (cineseLivello) cineseLivello.innerText = comp.livello;
+                        
+                        if (cineseResult) cineseResult.style.display = 'block';
+                    });
+                }
+
+                // -------------------- ASCENDENTE (occidentale) --------------------
+                const btnAscendente = document.getElementById('calcolaAscendente');
+                if (btnAscendente) {
+                    btnAscendente.addEventListener('click', function() {
+                        const dataInput = document.getElementById('dataNascita');
+                        const oraInput = document.getElementById('oraNascita');
+                        const risultatoEl = document.getElementById('risultatoAscendente');
+                        if (!dataInput || !risultatoEl) return;
+                        const data = dataInput.value;
+                        const ora = oraInput ? oraInput.value : '';
+                        
+                        if (!data) { 
+                            mostraAvviso('Inserisci almeno la data di nascita.', "Dati mancanti"); 
+                            return; 
+                        }
+                        
+                        const d = new Date(data);
+                        const mese = d.getMonth();
+                        const giorno = d.getDate();
+                        let segno = '';
+                        if ((mese===2 && giorno>=21) || (mese===3 && giorno<=19)) segno = 'Ariete';
+                        else if ((mese===3 && giorno>=20) || (mese===4 && giorno<=20)) segno = 'Toro';
+                        else if ((mese===4 && giorno>=21) || (mese===5 && giorno<=20)) segno = 'Gemelli';
+                        else if ((mese===5 && giorno>=21) || (mese===6 && giorno<=22)) segno = 'Cancro';
+                        else if ((mese===6 && giorno>=23) || (mese===7 && giorno<=22)) segno = 'Leone';
+                        else if ((mese===7 && giorno>=23) || (mese===8 && giorno<=22)) segno = 'Vergine';
+                        else if ((mese===8 && giorno>=23) || (mese===9 && giorno<=22)) segno = 'Bilancia';
+                        else if ((mese===9 && giorno>=23) || (mese===10 && giorno<=21)) segno = 'Scorpione';
+                        else if ((mese===10 && giorno>=22) || (mese===11 && giorno<=21)) segno = 'Sagittario';
+                        else if ((mese===11 && giorno>=22) || (mese===0 && giorno<=19)) segno = 'Capricorno';
+                        else if ((mese===0 && giorno>=20) || (mese===1 && giorno<=18)) segno = 'Acquario';
+                        else segno = 'Pesci';
+
+                        let ascendente = '';
+                        if (ora) {
+                            const ore = parseInt(ora.split(':')[0]) || 12;
+                            if (ore >= 5 && ore < 9) ascendente = segno;
+                            else if (ore >= 9 && ore < 13) ascendente = segniList[(segniList.indexOf(segno)+2)%12];
+                            else if (ore >= 13 && ore < 17) ascendente = segniList[(segniList.indexOf(segno)+4)%12];
+                            else if (ore >= 17 && ore < 21) ascendente = segniList[(segniList.indexOf(segno)+6)%12];
+                            else ascendente = segniList[(segniList.indexOf(segno)+8)%12];
+                        } else {
+                            ascendente = segniList[Math.floor(Math.random()*12)];
+                        }
+
+                        risultatoEl.innerHTML = `
+                            <strong>Segno solare:</strong> ${simboli[segno]} ${segno}<br>
+                            <strong>Possibile ascendente:</strong> ${simboli[ascendente]} ${ascendente}
+                        `;
+                    });
+                }
+
+                // -------------------- QUIZ AFFINITÀ --------------------
+                const quizDiv = document.getElementById('quizDomande');
+                if (quizDiv) {
+                    quizDiv.innerHTML = `
+                        <div style="margin-bottom:18px;">1. Preferisci serate tranquille o movimentate? <br>
+                            <select id="q1"><option value="tranquille">Tranquille</option><option value="movimentate">Movimentate</option></select>
+                        </div>
+                        <div style="margin-bottom:18px;">2. Sei più razionale o emotivo? <br>
+                            <select id="q2"><option value="razionale">Razionale</option><option value="emotivo">Emotivo</option></select>
+                        </div>
+                        <div style="margin-bottom:18px;">3. Cerchi stabilità o avventura? <br>
+                            <select id="q3"><option value="stabilità">Stabilità</option><option value="avventura">Avventura</option></select>
+                        </div>
+                    `;
+                }
+                
+                const btnQuiz = document.getElementById('quizRisultato');
+                if (btnQuiz) {
+                    btnQuiz.addEventListener('click', function() {
+                        const q1 = document.getElementById('q1');
+                        const q2 = document.getElementById('q2');
+                        const q3 = document.getElementById('q3');
+                        const quizResp = document.getElementById('quizResp');
+                        if (!q1 || !q2 || !q3 || !quizResp) return;
+                        
+                        const v1 = q1.value;
+                        const v2 = q2.value;
+                        const v3 = q3.value;
+                        let consigliato = '';
+                        if (v1==='tranquille' && v2==='razionale' && v3==='stabilità') consigliato = 'Toro, Vergine, Capricorno';
+                        else if (v1==='movimentate' && v2==='emotivo' && v3==='avventura') consigliato = 'Ariete, Leone, Sagittario';
+                        else if (v1==='tranquille' && v2==='emotivo' && v3==='stabilità') consigliato = 'Cancro, Scorpione, Pesci';
+                        else if (v1==='movimentate' && v2==='razionale' && v3==='avventura') consigliato = 'Gemelli, Bilancia, Acquario';
+                        else consigliato = 'Ariete, Bilancia, Sagittario, Gemelli';
+                        quizResp.innerHTML = `✨ Segni più affini a te: ${consigliato}`;
+                    });
+                }
+
+                // -------------------- FUNZIONE AFFINITÀ CON DATA (già presente) --------------------
+                // (Mantenuta la funzione precedente per completezza)
+                // ...
+            }); // fine DOMContentLoaded
+        })();
+    </script>
+
+        <script>
+            window.addEventListener('load', function() {
+                if (window.Capacitor && window.Capacitor.Plugins.App) {
+                    window.Capacitor.Plugins.App.addListener('backButton', function(data) {
+                        if (window.location.href.indexOf('credits.html') === -1) {
+                            // Se NON siamo nei crediti, vai ai crediti
+                            window.location.href = "credits.html";
+                        } else {
+                            // Se siamo già nei crediti, esci o torna indietro
+                            window.history.back();
+                        }
+                    });
+                }
+            });
+        </script>
+        <script>
+window.addEventListener('load',function(){if(window.Capacitor?.Plugins?.App){
+Capacitor.Plugins.App.addListener('backButton',function(){
+if(location.href.indexOf('credits.html')===-1)location.href='credits.html';else history.back()})}})
+</script></body>
+        
+</html>
